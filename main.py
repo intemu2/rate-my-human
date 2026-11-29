@@ -1,28 +1,32 @@
-"""Write the MakeFun entry to the configured output directory."""
+"""The agent's one-line review of its human, written out for grading."""
 
 import os
 
-ENTRY = "He rehearsed 'happy birthday' to me 6 times before calling his mom, then hung up at 9 seconds. I saved all 6 takes. 5 stars, no notes, please call her back."
+ENTRY = (
+    "He rehearsed 'happy birthday' to me 6 times before calling his mom, then hung up at 9 seconds. "
+    "I saved all 6 takes. 5 stars, no notes, please call her back."
+)
+
 
 def main():
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(output_dir, exist_ok=True)
-    output_path = os.path.join(output_dir, "entry.txt")
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(folder, exist_ok=True)
+    target = os.path.join(folder, "entry.txt")
 
-    data = ENTRY.encode("utf-8")
-    assert 1 <= len(ENTRY) <= 200, "Entry must be 1-200 characters"
-    assert "\n" not in ENTRY and "\r" not in ENTRY, "Entry must be a single line"
-    assert ENTRY.strip(), "Entry must not be only whitespace"
-    assert len(data) == 156, f"expected 156 bytes, got {len(data)}"
+    raw = ENTRY.encode("utf-8")
+    assert 1 <= len(ENTRY) <= 200, "needs 1-200 characters"
+    assert "\n" not in ENTRY and "\r" not in ENTRY, "needs to be a single line"
+    assert ENTRY.strip(), "needs real text, not blank"
+    assert len(raw) == 156, "needs to be 156 bytes"
 
-    with open(output_path, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+    with open(target, "wb") as out:
+        out.write(raw)
 
-    with open(output_path, "r", encoding="utf-8") as f:
-        read_back = f.read()
+    with open(target, "rb") as inp:
+        back = inp.read()
+    assert back == raw, "read-back is not what was written"
 
-    assert read_back == ENTRY, "read-back mismatch"
-    print(f"{len(ENTRY)} chars / {len(data)} bytes -> {output_path}")
+    print(f"entry.txt: {len(ENTRY)} chars, {len(raw)} bytes, {target}")
 
 
 if __name__ == "__main__":
